@@ -71,6 +71,7 @@ The component's CSS is imported by the package entry automatically when a bundle
 - Type: `Record<string, string> | null`
 - Default: `null`
 - Theme overrides (CSS custom properties), merged with the default theme.
+- A dark `--calendar-bg` (`#rgb` or `#rrggbb`) also switches the calendar's Vuetify parts to Vuetify's dark theme. The calendar does not follow your app's Vuetify theme, see [Dark mode](./THEMING.md#dark-mode).
 
 See [Theming](./THEMING.md) and the list of [theme variables](./THEME_REFERENCE.md).
 

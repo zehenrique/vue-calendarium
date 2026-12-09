@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-09
+
+### Fixed
+
+- In an app with a dark Vuetify theme, the calendar's icons, mobile view selector, mobile menu, dialogs and menus showed white text on its light background, so the mobile view selector looked empty. The calendar's Vuetify parts now follow the calendar's own theme: light by default, dark when the `theme` prop has a dark `--calendar-bg`, such as `THEME_PRESETS.dark`. The dark preset now also gets light icons and text in an app with a light Vuetify theme. See [Dark mode](docs/THEMING.md#dark-mode).
+- The mobile view dropdown in the header uses the calendar's text and border colours, like the desktop one.
+
+## [2.0.1] - 2026-11-06
+
+### Fixed
+
+- Calendars with many events are much faster to draw and navigate. Each view now only works on the events in its date range, instead of checking every event for every visible day, and time labels are formatted once. With about 2,000 events, moving between weeks went from about 650 ms to about 230 ms, and moving between months from over a second to about 200 ms.
+
 ## [2.0.0] - 2026-10-14
 
 Upgrading from 1.x? Follow the [upgrade guide](docs/UPGRADING.md).
@@ -98,6 +111,8 @@ Upgrading from 1.x? Follow the [upgrade guide](docs/UPGRADING.md).
 - Initial release: Month/Week/Day views, event CRUD, recurring events (RRULE),
   mobile gestures, Temporal-based date handling, and i18n (`en`, `pt`).
 
+[2.0.2]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.1...v2.0.2
+[2.0.1]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/zehenrique/vue-calendarium/compare/v1.0.2...v2.0.0
 [1.0.3]: https://www.npmjs.com/package/vue-calendarium/v/1.0.3
 [1.0.2]: https://github.com/zehenrique/vue-calendarium/compare/v1.0.1...v1.0.2

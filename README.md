@@ -21,7 +21,7 @@ Upgrading from version 1? Follow the [upgrade guide](./docs/UPGRADING.md).
 - **Recurring events** (RRULE) with a repeat editor and "this / following / all events" changes
 - **Calendars** with colours and show/hide, **drag and drop**, and **iCalendar** import and export
 - **Mobile layout** with swipe between periods, pinch-to-zoom, a side menu and bottom sheets
-- **Theming** with CSS variables and presets, **English and Portuguese**, 24-hour times and the **Temporal API**
+- **Theming** with CSS variables and presets, including a **dark theme** (`THEME_PRESETS.dark`), **English and Portuguese**, 24-hour times and the **Temporal API**
 
 ---
 
@@ -134,7 +134,7 @@ calendarApp.eventsService.add({
 - Load and save events with the services and callbacks: [Events and dialogs](./docs/EVENTS.md)
 - Repeating events: [Recurring events](./docs/RECURRING_EVENTS.md)
 - Use your own dialogs: [Using your own dialogs](./docs/EVENTS.md#using-your-own-dialogs)
-- Colours and fonts: [Theming](./docs/THEMING.md)
+- Colours, fonts and dark mode: [Theming](./docs/THEMING.md)
 - Every option and method: [API reference](./docs/API.md)
 
 ---
@@ -151,7 +151,7 @@ All guides are also on the [documentation website](https://zehenrique.github.io/
 | [Recurring events](./docs/RECURRING_EVENTS.md) | Repeat rules and changing one occurrence or many |
 | [Drag and drop](./docs/DRAG_AND_DROP.md) | Moving events by dragging them |
 | [Mobile and touch gestures](./docs/MOBILE.md) | The phone layout, swipe, pinch-to-zoom and the side menu |
-| [Theming](./docs/THEMING.md) | Colours, fonts and presets |
+| [Theming](./docs/THEMING.md) | Colours, fonts, presets and dark mode |
 | [Languages and formats](./docs/I18N.md) | Languages, dates and times |
 | [Accessibility](./docs/ACCESSIBILITY.md) | Keyboard and screen reader support |
 | [Troubleshooting](./docs/TROUBLESHOOTING.md) | Fixes for common problems |

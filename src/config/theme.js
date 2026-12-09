@@ -189,6 +189,20 @@ export function mergeTheme(userTheme = {}) {
 }
 
 /**
+ * Tells whether a theme has a dark background, to pick the matching Vuetify theme.
+ * shortcut: reads only a hex `--calendar-bg` (#rgb or #rrggbb); any other value counts as light, upgrade if themes need rgb()/hsl().
+ * @param {Object} theme - Merged theme object
+ * @returns {boolean}
+ */
+export function isDarkTheme(theme) {
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(String(theme?.['--calendar-bg'] ?? '').trim())?.[1];
+  if (!hex) return false;
+  const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16));
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5;
+}
+
+/**
  * Generates a CSS string from a theme object.
  * @param {Object} theme - Theme object
  * @returns {string} CSS string with custom properties
