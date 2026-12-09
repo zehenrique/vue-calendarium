@@ -29,6 +29,10 @@ In a flex layout, give the parent `min-height: 0` as well, so it can shrink and 
 - Install vue-i18n in the Composition API mode and register the calendar's messages. See [Languages](./I18N.md#set-it-up).
 - Import the Material Design Icons font, or the icons are missing: `import '@mdi/font/css/materialdesignicons.css'`.
 
+## Text or icons are invisible in dark mode
+
+Update to a version that follows the calendar's own `theme` prop. Older versions used your app's Vuetify theme, so a dark app showed white text on the calendar's light background (the mobile view selector and menu looked empty). The calendar is light unless you pass a dark theme, see [Dark mode](./THEMING.md#dark-mode).
+
 ## Dialogs and buttons have no spacing
 
 Your app probably has a global CSS reset that is not in a cascade layer, which Vuetify 4 cannot override. See [Upgrading](./UPGRADING.md#5-move-global-css-resets-into-a-layer).

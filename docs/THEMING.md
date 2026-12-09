@@ -70,7 +70,30 @@ const theme = computed(() => (isDark.value ? THEME_PRESETS.dark : THEME_PRESETS.
 
 To build on a preset, spread it: `{ ...THEME_PRESETS.dark, '--calendar-primary-color': '#bb86fc' }`.
 
-Presets change the calendar's variables only. Its dialogs, menus and date pickers are Vuetify components and follow your app's Vuetify theme.
+## Dark mode
+
+The calendar does not follow your app's Vuetify theme or the phone's dark mode. It looks the way its own `theme` prop says: light by default, dark with `THEME_PRESETS.dark`.
+
+Its Vuetify parts (icons, view selector, dialogs, menus, date pickers and the mobile menu) use Vuetify's dark theme when the calendar's `--calendar-bg` is a dark colour, and the light theme otherwise. So a dark app with the default theme still gets a readable light calendar, and the dark preset gets light icons and text on its dark background.
+
+To follow your app's dark mode, pass the dark preset when your app is dark:
+
+```vue
+<script setup>
+import { computed } from 'vue';
+import { useTheme } from 'vuetify';
+import { THEME_PRESETS } from 'vue-calendarium';
+
+const vuetifyTheme = useTheme();
+const theme = computed(() => (vuetifyTheme.current.value.dark ? THEME_PRESETS.dark : THEME_PRESETS.default));
+</script>
+
+<template>
+  <Calendar :calendar-app="calendarApp" :theme="theme" />
+</template>
+```
+
+The check reads `--calendar-bg` from the `theme` prop and understands `#rgb` and `#rrggbb`. A background in another format (`rgb()`, `hsl()`) counts as light. Variables set only in your own CSS are not read.
 
 ## Fonts
 

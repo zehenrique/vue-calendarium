@@ -1,6 +1,7 @@
 <template>
   <v-defaults-provider :defaults="CALENDAR_DEFAULTS">
   <v-locale-provider :locale="vuetifyLocaleCode" :messages="VUETIFY_MESSAGES">
+  <v-theme-provider :theme="vuetifyTheme">
   <div ref="calendarRoot" class="vue-calendarium" :class="{ 'is-mobile': isMobile, 'has-desktop-sidebar': desktopSidebarVisible }" :style="{ '--calendar-topbar-height': `${topBarHeight}px` }">
     <CalendarHeader
       :current-title="currentTitle"
@@ -251,6 +252,7 @@
       @update:visible-calendars="handleVisibleCalendarsUpdate"
       @view-change="handleViewChange"/>
   </div>
+  </v-theme-provider>
   </v-locale-provider>
   </v-defaults-provider>
 </template>
@@ -261,7 +263,7 @@ import { Temporal } from '@js-temporal/polyfill';
 import { useI18n } from 'vue-i18n';
 import { en as vuetifyEn, pt as vuetifyPt } from 'vuetify/locale';
 import { DEFAULT_COLOR } from './config/colors.js';
-import { mergeTheme, applyTheme } from './config/theme.js';
+import { mergeTheme, applyTheme, isDarkTheme } from './config/theme.js';
 import CalendarHeader from './components/calendar/CalendarHeader.vue';
 import MonthView from './components/calendar/MonthView.vue';
 import WeekView from './components/calendar/WeekView.vue';
@@ -306,6 +308,9 @@ const props = defineProps({
 });
 
 defineEmits([]);
+
+// Vuetify parts (icons, selects, dialogs) follow the calendar's own theme, not the host app's
+const vuetifyTheme = computed(() => (isDarkTheme(mergeTheme(props.theme)) ? 'dark' : 'light'));
 
 defineOptions({ name: 'Calendar' });
 

@@ -85,7 +85,7 @@
         </v-btn>
         
         <!-- View selector: Mobile compact dropdown -->
-        <v-select v-if="isMobile && mobileViewSelectorPlacement === 'header'" :items="viewItems" item-title="title" item-value="value" :model-value="currentView" variant="outlined" density="compact" hide-details data-testid="view-toggle" class="mobile-view-select" @update:model-value="$emit('view-change', $event)" :menu-props="{ contentClass: 'calendar-select-menu' }"></v-select>
+        <v-select v-if="isMobile && mobileViewSelectorPlacement === 'header'" :items="viewItems" item-title="title" item-value="value" :model-value="currentView" variant="outlined" density="compact" hide-details data-testid="view-toggle" class="mobile-view-select header-outlined-control" @update:model-value="$emit('view-change', $event)" :menu-props="{ contentClass: 'calendar-select-menu' }"></v-select>
         
         <!-- Desktop: compact dropdown for view selection -->
         <v-select v-if="!isMobile" class="header-outlined-control" :items="viewItems" item-title="title" item-value="value" :model-value="currentView" variant="outlined" density="compact" hide-details data-testid="view-toggle" style="min-width: 120px" @update:model-value="$emit('view-change', $event)" :menu-props="{ contentClass: 'calendar-select-menu' }"></v-select>
