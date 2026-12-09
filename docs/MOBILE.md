@@ -1,6 +1,6 @@
 # Mobile and touch gestures
 
-The calendar has a layout for narrow screens, with [touch gestures](#touch-gestures) to move between periods and zoom the time grid. It switches on by itself, with nothing to configure.
+The calendar has a layout for narrow screens, with [touch gestures](#touch-gestures) to move between periods, zoom the time grid and drag events. It switches on by itself, with nothing to configure.
 
 ## When the mobile layout is used
 
@@ -19,6 +19,7 @@ You can try it on a computer by making the browser window narrow.
 | Day view header | Title only | Weekday and day number next to the title |
 | Navigating | Previous and next buttons, date picker | Swipe left or right, and **Today**. With swiping turned off, previous and next buttons appear instead |
 | Zooming the time grid | Fixed | Pinch to zoom |
+| Moving events (with `enableDragAndDrop`) | Hold with the mouse for half a second, then drag | Hold with a finger for a second, then drag |
 | Event dialogs | Dialogs | Bottom sheets |
 
 ## Side menu
@@ -71,15 +72,16 @@ The demo page uses this viewport, which stops the browser from zooming the whole
 
 ## Touch gestures
 
-On mobile the calendar responds to three gestures:
+On mobile the calendar responds to these gestures:
 
 | Gesture | Where | What it does |
 | --- | --- | --- |
 | [Swipe](#swipe-to-navigate) left or right | Month, week and day views | Goes to the next or previous month, week or day |
 | [Pinch](#pinch-to-zoom) | Week and day views | Zooms the time grid in or out |
 | [Swipe left](#closing-the-side-menu) | Side menu | Closes the menu |
+| [Press and hold, then drag](./DRAG_AND_DROP.md#on-touch-screens) | An event in the week and day views | Moves the event, when `enableDragAndDrop` is on |
 
-All gestures are for the mobile layout, meaning windows narrower than 768px. They are handled with [Hammer.js](https://hammerjs.github.io/), which the calendar loads for you, in the browser only. Your app does not need to load or configure it, and the package can still be imported in server-side rendering.
+Swiping and pinching are for the mobile layout, meaning windows narrower than 768px, while dragging events works on any touch screen. Swiping and pinching are handled with [Hammer.js](https://hammerjs.github.io/), which the calendar loads for you, in the browser only. Your app does not need to load or configure it, and the package can still be imported in server-side rendering.
 
 ```js
 const calendarApp = createCalendar({
@@ -103,6 +105,7 @@ Vertical scrolling is not affected. A drag only counts as a swipe when it is mos
 A swipe does nothing while:
 
 - the side menu or any dialog is open,
+- an event is being dragged,
 - two fingers are on the screen (a pinch), or in the moment right after a pinch ends,
 - the calendar is not in the mobile layout.
 
@@ -144,7 +147,7 @@ The calendar sets its gestures up when it appears and removes them when it leave
 
 ## Trying it on a computer
 
-- **Browser device mode.** In Chrome or Edge, open DevTools (F12) and turn on the device toolbar (Ctrl+Shift+M). It sends touch events, so swipe, the side menu and pinch all work; hold Shift and drag to pinch.
+- **Browser device mode.** In Chrome or Edge, open DevTools (F12) and turn on the device toolbar (Ctrl+Shift+M). It sends touch events, so swipe, the side menu, pinch and dragging events all work; hold Shift and drag to pinch.
 - **A narrow window.** The layout switches at 768px, and dragging sideways with the mouse swipes between periods. Pinch needs touch, so use device mode or a real phone.
 - **Playwright.** The project's own tests use the `Pixel 5` device; see `tests/mobile/`.
 

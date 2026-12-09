@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-12-09
+
+### Added
+
+- Drag and drop on touch screens: hold an event for one second, then drag it. Moving sooner still scrolls or swipes. See [Drag and drop](docs/DRAG_AND_DROP.md#on-touch-screens).
+- A [comparison](docs/COMPARISON.md) with FullCalendar, Schedule-X and vue-cal.
+
+### Fixed
+
+- On phones, swiping back to today in the week or day view jumped to the current time, losing the hours you had scrolled to. Swiping now keeps the scroll position. **Today** still goes to the current time.
+
 ## [2.0.2] - 2026-12-09
 
 ### Fixed
@@ -111,6 +122,7 @@ Upgrading from 1.x? Follow the [upgrade guide](docs/UPGRADING.md).
 - Initial release: Month/Week/Day views, event CRUD, recurring events (RRULE),
   mobile gestures, Temporal-based date handling, and i18n (`en`, `pt`).
 
+[2.0.3]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/zehenrique/vue-calendarium/compare/v1.0.2...v2.0.0

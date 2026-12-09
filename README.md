@@ -8,7 +8,7 @@
 
 A full-featured scheduling and calendar component for **Vue 3** and **Vuetify 4**. Supports Month, Week, and Day views, recurring events (RRULE), drag-and-drop, mobile gestures, theming via CSS variables, and Temporal-based date handling.
 
-**[▶ Try the live demo](https://zehenrique.github.io/vue-calendarium/)**. Open it on your phone to try the swipe and pinch gestures, or on a desktop switch your browser to a phone-sized viewport with its device mode (Chrome and Edge: press F12, then Ctrl+Shift+M; hold Shift and drag to pinch). Read the [documentation](https://zehenrique.github.io/vue-calendarium/docs.html) online.
+**[▶ Try the live demo](https://zehenrique.github.io/vue-calendarium/)**. Open it on your phone to try swipe, pinch-to-zoom and drag and drop, or on a desktop switch your browser to a phone-sized viewport with its device mode (Chrome and Edge: press F12, then Ctrl+Shift+M; hold Shift and drag to pinch). Read the [documentation](https://zehenrique.github.io/vue-calendarium/docs.html) online.
 
 <p align="center">
   <a href="https://zehenrique.github.io/vue-calendarium/"><img src="assets/week.png" alt="The week view: colour-coded events, a mini calendar and calendar filters" width="900"></a>
@@ -23,8 +23,8 @@ Upgrading from version 1? Follow the [upgrade guide](./docs/UPGRADING.md).
 - **Month, week and day views**, with a desktop sidebar and a current-time line
 - **Built-in dialogs** to create, view, edit and delete events, or your own dialogs with a live preview
 - **Recurring events** (RRULE) with a repeat editor and "this / following / all events" changes
-- **Calendars** with colours and show/hide, **drag and drop**, and **iCalendar** import and export
-- **Mobile layout** with swipe between periods, pinch-to-zoom, a side menu and bottom sheets
+- **Calendars** with colours and show/hide, **drag and drop** with mouse or touch, and **iCalendar** import and export
+- **Mobile layout** with swipe between periods, pinch-to-zoom, drag and drop by finger, a side menu and bottom sheets
 - **Theming** with CSS variables and presets, including a **dark theme** (`THEME_PRESETS.dark`), **English and Portuguese**, 24-hour times and the **Temporal API**
 
 ---
@@ -41,7 +41,7 @@ Upgrading from version 1? Follow the [upgrade guide](./docs/UPGRADING.md).
   <img src="assets/event-dialog.png" alt="The new event dialog with the repeat menu open" width="440">
 </p>
 
-On a phone, swipe sideways to move between periods and pinch the time grid to zoom it, apart for taller hours and together for shorter ones:
+On a phone, hold an event for a second to drag it to a new time. Swipe sideways to move between periods and pinch the time grid to zoom it, apart for taller hours and together for shorter ones:
 
 <p align="center">
   <img src="assets/mobile-swipe.gif" alt="Swiping left and right to move between weeks" width="220">
@@ -69,6 +69,8 @@ Most free Vue calendars either leave mobile interaction and event forms for you 
 | Swipe between periods, pinch-to-zoom | Built in | Not included |
 | Phone layout (drawer, bottom sheets) | Built in | Responsive layout only |
 | Vuetify / Material Design | Native Vuetify components | Separate design system |
+
+See the detailed [comparison with FullCalendar, Schedule-X and vue-cal](./docs/COMPARISON.md), including what they do better.
 
 ---
 
@@ -188,12 +190,13 @@ All guides are also on the [documentation website](https://zehenrique.github.io/
 
 | Guide | What it covers |
 | --- | --- |
+| [Comparison](./docs/COMPARISON.md) | How it differs from FullCalendar, Schedule-X and vue-cal |
 | [Upgrading](./docs/UPGRADING.md) | Moving from 1.x to 2.0 |
 | [Views](./docs/VIEWS.md) | Month, week and day views, navigation and the sidebar |
 | [Events and dialogs](./docs/EVENTS.md) | Creating and editing events, calendars, callbacks, your own dialogs, iCalendar files |
 | [Recurring events](./docs/RECURRING_EVENTS.md) | Repeat rules and changing one occurrence or many |
 | [Drag and drop](./docs/DRAG_AND_DROP.md) | Moving events by dragging them |
-| [Mobile and touch gestures](./docs/MOBILE.md) | The phone layout, swipe, pinch-to-zoom and the side menu |
+| [Mobile and touch gestures](./docs/MOBILE.md) | The phone layout, swipe, pinch-to-zoom, drag and drop and the side menu |
 | [Theming](./docs/THEMING.md) | Colours, fonts, presets and dark mode |
 | [Languages and formats](./docs/I18N.md) | Languages, dates and times |
 | [Accessibility](./docs/ACCESSIBILITY.md) | Keyboard and screen reader support |

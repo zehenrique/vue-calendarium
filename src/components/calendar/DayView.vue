@@ -48,6 +48,11 @@
             :tabindex="event.isGhost ? -1 : 0"
             :aria-label="getEventLabel(event, locale, t)"
             @mousedown.stop="handleEventMouseDown(event, $event)"
+            @touchstart.passive="onTouchStart(event, $event)"
+            @touchmove="onTouchMove"
+            @touchend="onTouchEnd"
+            @touchcancel="onTouchCancel"
+            @contextmenu="onContextMenu"
             @click.stop="handleEventClick(event)"
             @keydown.enter.prevent="handleEventClick(event)"
             @keydown.space.prevent="handleEventClick(event)">
@@ -63,6 +68,7 @@
 import { computed, nextTick, onMounted, ref, toRefs, watch, onBeforeUnmount } from 'vue';
 import { formatHour, getEventColorStyle, getEventStyle, isEventPast } from '../../composables/useCalendarUtils.js';
 import { formatDayLabel, getEventLabel, getSlotLabel, useTimeGridKeyboard } from '../../composables/useTimeGridKeyboard.js';
+import { useTouchDrag } from '../../composables/useTouchDrag.js';
 
 const props = defineProps({
   date: {
@@ -94,6 +100,10 @@ const props = defineProps({
     default: 0
   },
   isMobile: {
+    type: Boolean,
+    default: false
+  },
+  keepScroll: {
     type: Boolean,
     default: false
   },
@@ -229,6 +239,12 @@ const dateKey = computed(() => (date.value?.toString?.() ?? date.value ?? ''));
 const allDayCount = computed(() => allDayEvents.value?.length ?? 0);
 
 const scrollContainer = ref(null);
+const { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel, onContextMenu } = useTouchDrag({
+  isEnabled: () => props.enableDragAndDrop,
+  scrollContainer,
+  getDate: () => date.value,
+  emit
+});
 const hasAutoScrolled = ref(false);
 const userHasScrolled = ref(false);
 const SCROLL_PADDING = 120;
@@ -273,7 +289,14 @@ const scrollToCurrentTime = () => {
   });
 };
 
-const scheduleScroll = () => nextTick(scrollToCurrentTime);
+const scheduleScroll = () => {
+  // A page reached by swiping keeps the hours that were on screen
+  if (props.keepScroll) {
+    userHasScrolled.value = true;
+    return;
+  }
+  nextTick(scrollToCurrentTime);
+};
 
 onMounted(() => {
   scheduleScroll();
@@ -490,6 +513,9 @@ watch(showCurrentTimeIndicator, value => {
 
 .day-event.draggable {
   cursor: grab;
+  /* A long press drags the event instead of opening the phone's menu or selecting text */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
 }
 
 .day-event.draggable:active {

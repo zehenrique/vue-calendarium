@@ -18,6 +18,7 @@ const markdownByPath = Object.fromEntries(
 const SECTIONS = [
   { title: 'Getting started', pages: [
     { slug: 'overview', path: 'README.md', label: 'Overview' },
+    { slug: 'comparison', path: 'docs/COMPARISON.md', label: 'Comparison' },
     { slug: 'upgrade', path: 'docs/UPGRADING.md', label: 'Upgrade to v2' },
   ] },
   { title: 'Guides', pages: [

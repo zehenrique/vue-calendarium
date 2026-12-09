@@ -1,6 +1,6 @@
 {
   "name": "vue-calendarium",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "A polished, full-featured scheduling and calendar component for Vue 3 and Vuetify, with Temporal API date handling, recurring events (RRULE), i18n and mobile gestures",
   "type": "module",
   "main": "./lib/vue-calendarium.js",
@@ -47,7 +47,14 @@
     "events",
     "rrule",
     "temporal",
-    "i18n"
+    "i18n",
+    "vue-calendar",
+    "vue-component",
+    "calendar-component",
+    "event-calendar",
+    "scheduling",
+    "icalendar",
+    "drag-and-drop"
   ],
   "author": "zehenrique <10810709+zehenrique@users.noreply.github.com>",
   "license": "MIT",

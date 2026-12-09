@@ -97,7 +97,7 @@ Events that have already ended are shown in a lighter tint of their colour, so i
 
 In the week and day views a red line marks the current time on today's column, with a dot at its left end. It moves once a minute.
 
-When a view that contains today opens, the grid scrolls so the line is near the top. It only does this until the user scrolls by themselves, so it never fights their scrolling.
+When a view that contains today opens, the grid scrolls so the line is near the top. It only does this until the user scrolls by themselves, so it never fights their scrolling. Swiping to today on a phone also leaves the scroll position as it is.
 
 Turn it off with `enableCurrentTimeIndicator: false`:
 

@@ -63,6 +63,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            keep-scroll 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -87,6 +88,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            keep-scroll 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -121,6 +123,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            :keep-scroll="isSwipeNavigation" 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -145,6 +148,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            :keep-scroll="isSwipeNavigation" 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -179,6 +183,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            keep-scroll 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -203,6 +208,7 @@
             :dragged-event-id="draggedEvent?.id" 
             :drag-transform="dragTransform" 
             :drop-target="dropTarget" 
+            keep-scroll 
             :t="t" 
             @hour-slot-select="handleHourSlotSelect" 
             @all-day-select="onAllDaySlotClick" 
@@ -416,6 +422,7 @@ const swipeIsAnimating = ref(false);
 
 let swipeScrollTopPx = 0;
 let shouldRestoreSwipeScrollTop = false;
+const isSwipeNavigation = ref(false);
 const swipeBlockedByPinch = ref(false);
 let pinchSwipeBlockTimeoutId = null;
 
@@ -638,9 +645,22 @@ function setSwipeBlockedByPinchFor(ms) {
   }, ms);
 }
 
+// Drag and drop functionality
+const {
+  isDragging,
+  draggedEvent,
+  dragTransform,
+  dropTarget,
+  startDrag,
+  updateDrag,
+  endDrag,
+  setDropTarget,
+  clearDropTarget
+} = useDragAndDrop();
+
 const swipeDeckEnabled = computed(() => isMobile.value && swipeGesturesEnabled.value && !showMobileSidebar.value);
 const swipeTransitionEnabled = computed(() => {
-  return swipeDeckEnabled.value && !showModal.value && !showEventDetail.value && !showDeleteConfirm.value && !swipeBlockedByPinch.value && !pinchIsZooming.value;
+  return swipeDeckEnabled.value && !showModal.value && !showEventDetail.value && !showDeleteConfirm.value && !swipeBlockedByPinch.value && !pinchIsZooming.value && !isDragging.value;
 });
 const swipeRenderNeighbors = computed(() => swipeDeckEnabled.value && (swipeIsPanning.value || swipeIsAnimating.value));
 
@@ -759,6 +779,7 @@ function handleSwipePanEnd(event) {
       onComplete: () => {
         // Disable transition before resetting the deck back to center.
         // Vue will batch state updates so we don't show an intermediate "double-next" frame.
+        isSwipeNavigation.value = true;
         if (direction === 'next') {
           nextPeriod();
         } else {
@@ -769,6 +790,7 @@ function handleSwipePanEnd(event) {
         restoreCurrentPaneScrollTopAfterNavigation();
         swipeIsPanning.value = false;
         swipeDeltaX.value = 0;
+        nextTick(() => { isSwipeNavigation.value = false; });
       }
     });
     return;
@@ -822,19 +844,6 @@ const { destroySwipeTransitionGestures, scheduleSwipeTransitionInitialization } 
   onPanMove: handleSwipePanMove,
   onPanEnd: handleSwipePanEnd
 });
-
-// Drag and drop functionality
-const {
-  isDragging,
-  draggedEvent,
-  dragTransform,
-  dropTarget,
-  startDrag,
-  updateDrag,
-  endDrag,
-  setDropTarget,
-  clearDropTarget
-} = useDragAndDrop();
 
 // Update CSS variables when pixels per hour changes
 function updateCSSVariables() {
