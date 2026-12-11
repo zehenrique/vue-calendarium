@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-12-10
+
+### Added
+
+- Drag and drop on touch screens: hold an event for one second, then drag it. Moving sooner still scrolls or swipes. See [Drag and drop](docs/DRAG_AND_DROP.md#on-touch-screens).
+- A year view: twelve months with a dot on the days that have events. Click a day to open it. Add `createViewYear()` to `views`. See [Year view](docs/VIEWS.md#year-view).
+- An agenda view: the month's events listed by day. Add `createViewAgenda()` to `views`. See [Agenda view](docs/VIEWS.md#agenda-view).
+- Spanish (`es-ES`) and Simplified Chinese (`zh-CN`). See [Languages and formats](docs/I18N.md).
+- The `dragStepMinutes` option sets the times a dragged event can land on. See [Drop step](docs/DRAG_AND_DROP.md#drop-step).
+
+### Changed
+
+- Dragged events now land on 15-minute steps instead of full hours. Set `dragStepMinutes: 60` to keep full hours.
+- While dragging, the dashed outline shows exactly where the event will land, from its new start to its new end, instead of highlighting an hour.
+- The drop time now follows the top of the dragged event, not the pointer.
+- The `dropTarget` passed to `onEventDrop` now includes `minute`.
+- The sidebar looks more like Google Calendar: each calendar's checkbox is in its colour, without the extra colour dot, and the hover highlight is a rounded pill.
+
+### Fixed
+
+- With the dark theme, the mobile menu stayed white behind light text, so it could not be read.
+- With the dark theme, past events and the date in the month view's **+N** list had dark text on a dark background.
+- On phones, swiping back to today in the week or day view jumped to the current time, losing the hours you had scrolled to. Swiping now keeps the scroll position. **Today** still goes to the current time.
+
 ## [2.0.2] - 2026-12-09
 
 ### Fixed
@@ -111,6 +135,7 @@ Upgrading from 1.x? Follow the [upgrade guide](docs/UPGRADING.md).
 - Initial release: Month/Week/Day views, event CRUD, recurring events (RRULE),
   mobile gestures, Temporal-based date handling, and i18n (`en`, `pt`).
 
+[2.0.3]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/zehenrique/vue-calendarium/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/zehenrique/vue-calendarium/compare/v1.0.2...v2.0.0

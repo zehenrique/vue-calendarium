@@ -11,6 +11,8 @@ import {
   createViewDay,
   createViewWeek,
   createViewMonth,
+  createViewYear,
+  createViewAgenda,
   CalendarEvent,
   CalendarModel,
   EventsService,
@@ -101,11 +103,11 @@ const calendarApp = createCalendar({
 
 ### Config options
 
-- `views` (required): array of view objects created by `createViewDay()`, `createViewWeek()`, `createViewMonth()`.
-- `defaultView`: `'day' | 'week' | 'month'`.
+- `views` (required): array of view objects created by `createViewDay()`, `createViewWeek()`, `createViewMonth()`, `createViewYear()`, `createViewAgenda()`. Day, week and month are always offered; year and agenda only when listed.
+- `defaultView`: `'day' | 'week' | 'month' | 'year' | 'agenda'`.
 - `selectedDate`: `Temporal.PlainDate` (defaults to “today”).
-- `locale`: `'en-US' | 'pt-PT'`.
-- `locale` also sets Vuetify's language inside the calendar (its date pickers and their labels), with Vuetify's own translations. Your app's Vuetify language is not changed, and you do not need to register Vuetify's `pt` messages.
+- `locale`: `'en-US' | 'pt-PT' | 'es-ES' | 'zh-CN'` (Chinese is Simplified).
+- `locale` also sets Vuetify's language inside the calendar (its date pickers and their labels), with Vuetify's own translations. Your app's Vuetify language is not changed, and you do not need to register Vuetify's messages for these languages.
 - `events`: array of event objects (wrapped internally as `CalendarEvent`).
 - `calendars`: array of calendar objects (wrapped internally as `CalendarModel`).
 
@@ -120,12 +122,13 @@ Feature flags:
 - `enablePinchToZoom` (default `true`)
 - `enableCurrentTimeIndicator` (default `true`)
 - `enableDragAndDrop` (default `false`)
+- `dragStepMinutes` (default `15`): a dragged event starts on a multiple of this many minutes, from 1 to 60. See [Drag and drop](./DRAG_AND_DROP.md#drop-step).
 
 Callbacks:
 
 - `onEventClick(event)`
 - `onDateChange(date)` where `date` is `Temporal.PlainDate`
-- `onViewChange(view)` where `view` is `'day' | 'week' | 'month'`
+- `onViewChange(view)` where `view` is `'day' | 'week' | 'month' | 'year' | 'agenda'`
 - `onEventCreate(events)` (currently called with an array containing the newly created event)
 - `onEventUpdate(event)`
 - `onEventDelete(event)`
@@ -202,7 +205,7 @@ Components, for an app's own Vuetify event dialog (see [Recurring events](./RECU
 
 Sidebar parts, for an app's own sidebar (see [Views](./VIEWS.md#sidebar)):
 
-- `MiniMonth`: `selected-date`, `today` (`Temporal.PlainDate`), `locale`, `@select(date)`.
+- `MiniMonth`: `selected-date`, `today` (`Temporal.PlainDate`), `locale`, `@select(date)`. Optional: `month` (a `Temporal.PlainDate`, the first day of a month) shows only that month, without arrows; `marked-dates` (a `Set` of `'YYYY-MM-DD'`) puts a dot on those days.
 - `CalendarVisibilityList`: `calendars`, `v-model:visible-calendars` (ids).
 
 iCalendar files (see [Events](./EVENTS.md#icalendar-files)):
@@ -282,9 +285,9 @@ Events without a valid `calendarId` are rejected with a console error: `add()` a
 ## Views
 
 ```js
-import { createViewDay, createViewWeek, createViewMonth } from 'vue-calendarium';
+import { createViewDay, createViewWeek, createViewMonth, createViewYear, createViewAgenda } from 'vue-calendarium';
 
-const views = [createViewDay(), createViewWeek(), createViewMonth()];
+const views = [createViewDay(), createViewWeek(), createViewMonth(), createViewYear(), createViewAgenda()];
 ```
 
 ## i18n

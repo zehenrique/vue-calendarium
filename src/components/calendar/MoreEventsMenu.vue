@@ -19,6 +19,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Temporal } from '@js-temporal/polyfill';
+import { formatDate } from '../../core/dateTime.js';
 import { formatEventTime, getEventColorStyle, isEventPast } from '../../composables/useCalendarUtils.js';
 
 /**
@@ -52,7 +53,7 @@ const emit = defineEmits(['event-select']);
 const isOpen = ref(false);
 
 const dateLabel = computed(() =>
-  Temporal.PlainDate.from(props.date).toLocaleString(props.locale, { weekday: 'long', day: 'numeric', month: 'long' })
+  formatDate(Temporal.PlainDate.from(props.date), props.locale, { weekday: 'long', day: 'numeric', month: 'long' })
 );
 
 function selectEvent(event) {
@@ -84,7 +85,7 @@ function selectEvent(event) {
   margin-bottom: 8px;
   font-size: var(--calendar-font-size-base, 14px);
   font-weight: var(--calendar-font-weight-medium, 500);
-  color: var(--calendar-text-primary, #3c4043);
+  color: var(--calendar-text-primary, light-dark(#3c4043, #e8eaed));
 }
 
 .more-events-date::first-letter {

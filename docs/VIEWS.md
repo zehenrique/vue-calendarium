@@ -1,25 +1,25 @@
 # Views
 
-The calendar has three views: **Month**, **Week** and **Day**. You choose which ones are available when you create the calendar, and users switch between them at runtime.
+The calendar has five views: **Month**, **Week**, **Day**, **Year** and **Agenda**. Users switch between them in the header's view dropdown or in the mobile sidebar.
 
 ```js
-import { createCalendar, createViewDay, createViewWeek, createViewMonth } from 'vue-calendarium';
+import { createCalendar, createViewDay, createViewWeek, createViewMonth, createViewYear, createViewAgenda } from 'vue-calendarium';
 
 const calendarApp = createCalendar({
-  views: [createViewDay(), createViewWeek(), createViewMonth()],
+  views: [createViewDay(), createViewWeek(), createViewMonth(), createViewYear(), createViewAgenda()],
   defaultView: 'week'
 });
 ```
 
-`views` must contain at least one view, otherwise `createCalendar` throws. Only the views you list can be selected, in the header's view dropdown and in the mobile sidebar. With a single view the calendar still works, and the user simply has nothing to switch to.
+`views` must contain at least one view, otherwise `createCalendar` throws. Day, week and month are always offered to the user. **Year** and **Agenda** appear only when you list them.
 
 ## Switching views and dates from code
 
 ```js
-calendarApp.setView('day');                          // 'day' | 'week' | 'month'
+calendarApp.setView('day');                          // 'day' | 'week' | 'month' | 'year' | 'agenda'
 calendarApp.setDate(Temporal.PlainDate.from('2026-03-14'));
 calendarApp.goToToday();
-calendarApp.goToNext();                              // +1 day, week or month, depending on the view
+calendarApp.goToNext();                              // +1 day, week, month or year, depending on the view
 calendarApp.goToPrevious();
 ```
 
@@ -29,7 +29,7 @@ To react to the user's navigation, use the `onViewChange(view)` and `onDateChang
 
 ## Header
 
-On desktop the header has a menu button that shows or hides the [sidebar](#sidebar), **Today**, previous and next buttons, the title (for example "January 2026"), a view dropdown and a date picker. Previous and next move one day, week or month, depending on the view.
+On desktop the header has a menu button that shows or hides the [sidebar](#sidebar), **Today**, previous and next buttons, the title (for example "January 2026"), a view dropdown and a date picker. Previous and next move one day, week, month or year, depending on the view (the agenda view moves by a month).
 
 On mobile the header is more compact. See [Mobile layout](./MOBILE.md).
 
@@ -85,6 +85,19 @@ On mobile the same controls are in the slide-out sidebar. See [Mobile layout](./
 
 The same time grid as the week view, for a single day. On mobile the header shows the weekday and day number next to the title.
 
+## Year view
+
+- Twelve small months. A dot marks each day that has events, and today is in a filled circle.
+- Choosing a day opens it in the day view.
+- The title is the year, and previous and next move one year.
+- On a phone the months are shown two to a row.
+
+## Agenda view
+
+- A list of the month's events, grouped by day, with their start and end times. Days without events are left out.
+- Click an event to open its details, or a date to open that day in the day view.
+- The title is the month, and previous and next move one month.
+
 ## Overlapping events
 
 Events that overlap in time are laid out side by side in columns within the day, so none is hidden behind another. Events that do not overlap use the full width. All-day events are not part of this layout, because they sit in their own row.
@@ -97,7 +110,7 @@ Events that have already ended are shown in a lighter tint of their colour, so i
 
 In the week and day views a red line marks the current time on today's column, with a dot at its left end. It moves once a minute.
 
-When a view that contains today opens, the grid scrolls so the line is near the top. It only does this until the user scrolls by themselves, so it never fights their scrolling.
+When a view that contains today opens, the grid scrolls so the line is near the top. It only does this until the user scrolls by themselves, so it never fights their scrolling. Swiping to today on a phone also leaves the scroll position as it is.
 
 Turn it off with `enableCurrentTimeIndicator: false`:
 
@@ -120,7 +133,7 @@ Times are always shown in the 24-hour format (`14:30`), whatever the language. S
 
 ## Keyboard
 
-All three views can be used with the keyboard. In the week and day views, **Tab** reaches the time grid and then each event: the arrow keys move between hours and days, and **Enter** opens the create dialog for that hour or the details of an event. In the month view the arrow keys move between days. See [Accessibility](./ACCESSIBILITY.md).
+All views can be used with the keyboard. In the week and day views, **Tab** reaches the time grid and then each event: the arrow keys move between hours and days, and **Enter** opens the create dialog for that hour or the details of an event. In the month and year views the arrow keys move between days (in the year view, within a month; **Tab** goes to the next one). In the agenda view **Tab** moves between dates and events. See [Accessibility](./ACCESSIBILITY.md).
 
 ## Calendars and visibility
 

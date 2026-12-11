@@ -1,5 +1,6 @@
 import { nextTick, ref, watch } from 'vue';
 import { Temporal } from '@js-temporal/polyfill';
+import { formatDate } from '../core/dateTime.js';
 
 const STEPS = {
   ArrowUp: [0, -1],
@@ -69,7 +70,7 @@ export function useTimeGridKeyboard(columns, onSelect) {
  * Format it once per day column, not once per hour slot.
  */
 export function formatDayLabel(date, locale) {
-  return Temporal.PlainDate.from(date).toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  return formatDate(Temporal.PlainDate.from(date), locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**

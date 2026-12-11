@@ -8,8 +8,8 @@ import type { Temporal } from '@js-temporal/polyfill';
 // Data
 // ---------------------------------------------------------------------------
 
-export type CalendarViewName = 'day' | 'week' | 'month';
-export type CalendarLocale = 'en-US' | 'pt-PT' | (string & {});
+export type CalendarViewName = 'day' | 'week' | 'month' | 'year' | 'agenda';
+export type CalendarLocale = 'en-US' | 'pt-PT' | 'es-ES' | 'zh-CN' | (string & {});
 
 export interface CalendarView {
   name: CalendarViewName;
@@ -100,7 +100,7 @@ export interface CalendarEventCreateRequest {
 export interface CalendarEventDrop {
   event: CalendarEventOccurrence;
   originalEvent: CalendarEventOccurrence;
-  dropTarget: { date: Temporal.PlainDate; hour: number };
+  dropTarget: { date: Temporal.PlainDate; hour: number; minute: number };
   /** For a repeating event, the choice the user made */
   scope?: RecurrenceScope;
 }
@@ -196,7 +196,7 @@ export interface CalendarCallbacks {
 }
 
 export interface CalendarConfig extends CalendarCallbacks {
-  /** At least one view is required */
+  /** At least one view is required. Day, week and month are always offered; year and agenda only when listed */
   views: CalendarView[];
   defaultView?: CalendarViewName;
   events?: CalendarEventInput[];
@@ -214,6 +214,8 @@ export interface CalendarConfig extends CalendarCallbacks {
   enablePinchToZoom?: boolean;
   enableCurrentTimeIndicator?: boolean;
   enableDragAndDrop?: boolean;
+  /** A dragged event starts on a multiple of this many minutes, 1 to 60 (default: 15) */
+  dragStepMinutes?: number;
 }
 
 export interface CalendarApp {
@@ -231,6 +233,7 @@ export interface CalendarApp {
   enablePinchToZoom: ComputedRef<boolean>;
   enableCurrentTimeIndicator: ComputedRef<boolean>;
   enableDragAndDrop: ComputedRef<boolean>;
+  dragStepMinutes: number;
   views: ComputedRef<CalendarView[]>;
   /** Events of the visible calendars */
   visibleEvents: ComputedRef<CalendarEventData[]>;
@@ -262,6 +265,8 @@ export function createCalendar(config: CalendarConfig): CalendarApp;
 export function createViewDay(): CalendarView;
 export function createViewWeek(): CalendarView;
 export function createViewMonth(): CalendarView;
+export function createViewYear(): CalendarView;
+export function createViewAgenda(): CalendarView;
 
 // ---------------------------------------------------------------------------
 // Component
@@ -368,10 +373,12 @@ export function applyTheme(element: HTMLElement, theme?: CalendarTheme): void;
 export function mergeTheme(userTheme?: Partial<CalendarTheme>): CalendarTheme;
 export function generateThemeCSS(theme?: CalendarTheme): string;
 
-/** vue-i18n messages for the calendar, keyed by vue-i18n locale ('en', 'pt') */
+/** vue-i18n messages for the calendar, keyed by vue-i18n locale ('en', 'pt', 'es', 'zh') */
 export const translations: {
   en: Record<string, unknown>;
   pt: Record<string, unknown>;
+  es: Record<string, unknown>;
+  zh: Record<string, unknown>;
 };
 
 // ---------------------------------------------------------------------------
@@ -466,6 +473,8 @@ declare const VueCalendarium: {
   createViewDay: typeof createViewDay;
   createViewWeek: typeof createViewWeek;
   createViewMonth: typeof createViewMonth;
+  createViewYear: typeof createViewYear;
+  createViewAgenda: typeof createViewAgenda;
   CalendarEvent: typeof CalendarEvent;
   CalendarModel: typeof CalendarModel;
   createEventsService: typeof createEventsService;

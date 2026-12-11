@@ -40,8 +40,8 @@ Your app probably has a global CSS reset that is not in a cascade layer, which V
 ## The language does not change
 
 - Use `calendarApp.setLocale('pt-PT')`. Changing only your app's vue-i18n locale has no effect on the calendar.
-- Register `translations.en` and `translations.pt` under the keys `en` and `pt`, and create vue-i18n with `legacy: false`.
-- Only `en-US` and `pt-PT` are supported.
+- Register the calendar's `translations` (keys `en`, `pt`, `es` and `zh`), and create vue-i18n with `legacy: false`.
+- Only `en-US`, `pt-PT`, `es-ES` and `zh-CN` are supported.
 
 See [Languages](./I18N.md).
 

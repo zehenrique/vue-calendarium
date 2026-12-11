@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import pkg from '../../package.json' with { type: 'json' };
 
 const majorVersion = pkg.version.split('.')[0];
-const DOC_PAGES = ['overview', 'upgrade', 'views', 'events', 'recurring-events', 'drag-and-drop', 'mobile', 'theming', 'languages', 'accessibility', 'troubleshooting', 'api', 'theme-reference', 'changelog', 'contributing', 'code-of-conduct'];
+const DOC_PAGES = ['overview', 'comparison', 'upgrade','views', 'events', 'recurring-events', 'drag-and-drop', 'mobile', 'theming', 'languages', 'accessibility', 'troubleshooting', 'api', 'theme-reference', 'changelog', 'contributing', 'code-of-conduct'];
 
 test.describe('Website pages', () => {
   test('demo page links to the documentation', async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe('Website pages', () => {
     await page.goto('/docs.html?page=changelog');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Changelog' })).toBeVisible();
-    await expect(page.locator('.doc h2').first()).toContainText(pkg.version);
+    await expect(page.locator('.doc h2').filter({ hasNotText: 'Unreleased' }).first()).toContainText(pkg.version);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Changelog' })).toHaveAttribute('aria-current', 'page');
 
     // Links to other documentation go to their website page; other repository files go to GitHub

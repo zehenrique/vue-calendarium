@@ -3,16 +3,18 @@ import { createEventsService } from '../services/EventsService.js';
 import { createCalendarsService } from '../services/CalendarsService.js';
 import { Temporal } from '@js-temporal/polyfill';
 import { toPlainDateTimeString } from './dateTime.js';
+import { VIEW_STEPS } from './views.js';
 
 /**
  * Create a calendar instance
  * 
  * @param {Object} config - Calendar configuration
- * @param {Array} config.views - Array of view objects (from createViewDay, createViewWeek, createViewMonth)
- * @param {String} config.defaultView - Default view name ('day', 'week', or 'month')
+ * @param {Array} config.views - Array of view objects (from createViewDay, createViewWeek, createViewMonth,
+ *   createViewYear, createViewAgenda). Day, week and month are always offered; year and agenda only when listed
+ * @param {String} config.defaultView - Default view name ('day', 'week', 'month', 'year', or 'agenda')
  * @param {Array} config.events - Initial events array
  * @param {Array} config.calendars - Initial calendars array
- * @param {String} config.locale - Locale for internationalization ('en-US', 'pt-PT')
+ * @param {String} config.locale - Locale for internationalization ('en-US', 'pt-PT', 'es-ES', 'zh-CN')
  * @param {Object} config.selectedDate - Initial selected date (Temporal.PlainDate)
  * @param {Boolean} config.enableModals - Enable/disable modals (default: true)
  * @param {Boolean} config.enableMobileSidebar - Enable/disable mobile sidebar (default: true)
@@ -22,6 +24,8 @@ import { toPlainDateTimeString } from './dateTime.js';
  * @param {Boolean} config.enableSwipeGestures - Enable/disable mobile swipe gestures (default: true)
  * @param {Boolean} config.enablePinchToZoom - Enable/disable pinch-to-zoom on mobile (default: true)
  * @param {Boolean} config.enableCurrentTimeIndicator - Enable/disable the current time indicator (default: true)
+ * @param {Boolean} config.enableDragAndDrop - Enable/disable moving events by dragging in the week and day views (default: false)
+ * @param {Number} config.dragStepMinutes - A dragged event starts on a multiple of this many minutes, 1 to 60 (default: 15)
  * @param {Function} config.onEventClick - Callback when event is clicked
  * @param {Function} config.onDateChange - Callback when date changes
  * @param {Function} config.onViewChange - Callback when view changes
@@ -64,6 +68,7 @@ export function createCalendar(config = {}) {
     enablePinchToZoom = true,
     enableCurrentTimeIndicator = true,
     enableDragAndDrop = false,
+    dragStepMinutes = 15,
     onEventClick,
     onDateChange,
     onViewChange,
@@ -134,32 +139,14 @@ export function createCalendar(config = {}) {
     currentDate.value = _getCurrentDate();
   };
 
+  const getStep = () => VIEW_STEPS[currentView.value] ?? VIEW_STEPS.day;
+
   const goToNext = () => {
-    switch (currentView.value) {
-      case 'day':
-        currentDate.value = currentDate.value.add({ days: 1 });
-        break;
-      case 'week':
-        currentDate.value = currentDate.value.add({ weeks: 1 });
-        break;
-      case 'month':
-        currentDate.value = currentDate.value.add({ months: 1 });
-        break;
-    }
+    currentDate.value = currentDate.value.add(getStep());
   };
 
   const goToPrevious = () => {
-    switch (currentView.value) {
-      case 'day':
-        currentDate.value = currentDate.value.subtract({ days: 1 });
-        break;
-      case 'week':
-        currentDate.value = currentDate.value.subtract({ weeks: 1 });
-        break;
-      case 'month':
-        currentDate.value = currentDate.value.subtract({ months: 1 });
-        break;
-    }
+    currentDate.value = currentDate.value.subtract(getStep());
   };
 
   // Ghost event methods (for external control when modals are disabled)
@@ -219,6 +206,7 @@ export function createCalendar(config = {}) {
     enablePinchToZoom: computed(() => pinchToZoomEnabled.value),
     enableCurrentTimeIndicator: computed(() => currentTimeIndicatorEnabled.value),
     enableDragAndDrop: computed(() => dragAndDropEnabled.value),
+    dragStepMinutes: Number.isInteger(dragStepMinutes) && dragStepMinutes >= 1 && dragStepMinutes <= 60 ? dragStepMinutes : 15,
     views: computed(() => availableViews.value),
     visibleEvents,
     ghostEvent: computed(() => ghostEvent.value),

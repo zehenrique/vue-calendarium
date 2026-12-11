@@ -4,6 +4,18 @@ import { Temporal } from '@js-temporal/polyfill';
 const EXACT_TIME = /T.*(Z|[+-]\d{2}(:?\d{2})?)$/i;
 
 /**
+ * A Temporal date or date-time in words. For a month with only a day or only a year, use this
+ * rather than `toLocaleString`: the Temporal polyfill writes those as "1/21" in Chinese,
+ * where Intl writes "1月21日".
+ * @param {Temporal.PlainDate|Temporal.PlainDateTime} date
+ * @param {string} locale
+ * @param {Intl.DateTimeFormatOptions} options
+ */
+export function formatDate(date, locale, options) {
+  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(date.toZonedDateTime('UTC').epochMilliseconds);
+}
+
+/**
  * Normalize an event date to the wall-clock date-time string the calendar works with
  * ('2026-03-02T09:00:00').
  *

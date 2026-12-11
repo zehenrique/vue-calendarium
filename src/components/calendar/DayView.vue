@@ -22,7 +22,8 @@
           </div>
         </div>
         <div class="day-column">
-          <div v-for="hour in 24" :key="hour" class="hour-slot" :class="{ 'drop-target': isDropTarget(date, hour - 1) }" role="button" :tabindex="isActiveSlot(0, hour - 1) ? 0 : -1" :data-slot="`0-${hour - 1}`" :aria-label="getSlotLabel(dayLabel, hour - 1, t)" @click="$emit('hour-slot-select', { date, hour: hour - 1 })" @keydown="handleSlotKeydown($event, 0, hour - 1)" @mouseenter="handleSlotHover(date, hour - 1)" @mouseleave="handleSlotLeave"></div>
+          <div v-for="hour in 24" :key="hour" class="hour-slot" role="button" :tabindex="isActiveSlot(0, hour - 1) ? 0 : -1" :data-slot="`0-${hour - 1}`" :aria-label="getSlotLabel(dayLabel, hour - 1, t)" @click="$emit('hour-slot-select', { date, hour: hour - 1 })" @keydown="handleSlotKeydown($event, 0, hour - 1)" @mouseenter="handleSlotHover(date, hour - 1, $event)" @mousemove="handleSlotHover(date, hour - 1, $event)" @mouseleave="handleSlotLeave"></div>
+          <div v-if="dropOutline" class="drop-target" :style="dropOutline" aria-hidden="true"></div>
           <div
             v-if="showCurrentTimeIndicator"
             class="current-time-indicator"
@@ -48,6 +49,11 @@
             :tabindex="event.isGhost ? -1 : 0"
             :aria-label="getEventLabel(event, locale, t)"
             @mousedown.stop="handleEventMouseDown(event, $event)"
+            @touchstart.passive="onTouchStart(event, $event)"
+            @touchmove="onTouchMove"
+            @touchend="onTouchEnd"
+            @touchcancel="onTouchCancel"
+            @contextmenu="onContextMenu"
             @click.stop="handleEventClick(event)"
             @keydown.enter.prevent="handleEventClick(event)"
             @keydown.space.prevent="handleEventClick(event)">
@@ -61,8 +67,9 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, toRefs, watch, onBeforeUnmount } from 'vue';
-import { formatHour, getEventColorStyle, getEventStyle, isEventPast } from '../../composables/useCalendarUtils.js';
+import { formatHour, getDropOutlineStyle, getEventColorStyle, getEventStyle, isEventPast } from '../../composables/useCalendarUtils.js';
 import { formatDayLabel, getEventLabel, getSlotLabel, useTimeGridKeyboard } from '../../composables/useTimeGridKeyboard.js';
+import { useTouchDrag } from '../../composables/useTouchDrag.js';
 
 const props = defineProps({
   date: {
@@ -94,6 +101,10 @@ const props = defineProps({
     default: 0
   },
   isMobile: {
+    type: Boolean,
+    default: false
+  },
+  keepScroll: {
     type: Boolean,
     default: false
   },
@@ -154,10 +165,11 @@ const isDraggingEvent = (eventId) => {
   return props.isDragging && props.draggedEventId === eventId;
 };
 
-const isDropTarget = (date, hour) => {
-  if (!props.dropTarget) return false;
-  return props.dropTarget.date.toString() === date.toString() && props.dropTarget.hour === hour;
-};
+const dropOutline = computed(() => {
+  if (props.dropTarget?.date.toString() !== props.date.toString()) return null;
+  const event = props.events.find(({ id }) => id === props.draggedEventId);
+  return event ? getDropOutlineStyle(event, props.dropTarget, props.pixelsPerHour) : null;
+});
 
 const dragTimer = ref(null);
 const dragStartPos = ref(null);
@@ -169,6 +181,7 @@ const handleEventMouseDown = (event, mouseEvent) => {
 
   dragStartPos.value = { x: mouseEvent.clientX, y: mouseEvent.clientY };
   ignoreNextClick.value = false;
+  const grabOffsetPx = mouseEvent.clientY - mouseEvent.currentTarget.getBoundingClientRect().top;
 
   const cleanup = () => {
     if (dragTimer.value) {
@@ -196,7 +209,7 @@ const handleEventMouseDown = (event, mouseEvent) => {
 
   dragTimer.value = setTimeout(() => {
     ignoreNextClick.value = true;
-    emit('event-drag-start', event, mouseEvent);
+    emit('event-drag-start', event, mouseEvent, grabOffsetPx);
     cleanup();
   }, 500);
 
@@ -214,9 +227,11 @@ const handleEventClick = (event) => {
   emit('event-select', event);
 };
 
-const handleSlotHover = (date, hour) => {
+// Reports the hour under the pointer with its fraction: 10.5 is halfway down the 10:00 slot
+const handleSlotHover = (date, hour, { currentTarget, clientY }) => {
   if (!props.isDragging) return;
-  emit('slot-drag-over', date, hour);
+  const { top, height } = currentTarget.getBoundingClientRect();
+  emit('slot-drag-over', date, hour + (clientY - top) / height);
 };
 
 const handleSlotLeave = () => {
@@ -229,6 +244,12 @@ const dateKey = computed(() => (date.value?.toString?.() ?? date.value ?? ''));
 const allDayCount = computed(() => allDayEvents.value?.length ?? 0);
 
 const scrollContainer = ref(null);
+const { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel, onContextMenu } = useTouchDrag({
+  isEnabled: () => props.enableDragAndDrop,
+  scrollContainer,
+  getDate: () => date.value,
+  emit
+});
 const hasAutoScrolled = ref(false);
 const userHasScrolled = ref(false);
 const SCROLL_PADDING = 120;
@@ -273,7 +294,14 @@ const scrollToCurrentTime = () => {
   });
 };
 
-const scheduleScroll = () => nextTick(scrollToCurrentTime);
+const scheduleScroll = () => {
+  // A page reached by swiping keeps the hours that were on screen
+  if (props.keepScroll) {
+    userHasScrolled.value = true;
+    return;
+  }
+  nextTick(scrollToCurrentTime);
+};
 
 onMounted(() => {
   scheduleScroll();
@@ -456,9 +484,22 @@ watch(showCurrentTimeIndicator, value => {
   background-color: var(--calendar-day-hover-bg, #f1f3f4);
 }
 
-.hour-slot.drop-target {
+/* Where the dragged event will land */
+.drop-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
   background-color: var(--calendar-drop-target-bg, rgba(26, 115, 232, 0.1));
   border: 2px dashed var(--calendar-primary-color, #1a73e8);
+  border-radius: var(--calendar-event-border-radius, 8px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The outline marks the place, so the hour under the pointer is not highlighted as well */
+.event-drag-active .hour-slot:hover {
+  background-color: transparent;
 }
 
 /* While an event is dragged, other events let the pointer through so the hour
@@ -490,6 +531,9 @@ watch(showCurrentTimeIndicator, value => {
 
 .day-event.draggable {
   cursor: grab;
+  /* A long press drags the event instead of opening the phone's menu or selecting text */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
 }
 
 .day-event.draggable:active {
