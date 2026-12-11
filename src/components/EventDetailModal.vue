@@ -108,6 +108,7 @@ import { useI18n } from 'vue-i18n';
 import { useDisplay } from 'vuetify';
 import { Temporal } from '@js-temporal/polyfill';
 import { useRRuleFormatter } from '../composables/useRRuleFormatter.js';
+import { formatDate } from '../core/dateTime.js';
 
 export default {
   name: 'EventDetailModal',
@@ -142,7 +143,7 @@ export default {
       const end = props.event.end ? Temporal.PlainDateTime.from(props.event.end) : start.add({ hours: 1 });
       
       // Weekday and date in the calendar's language: "Monday, January 13" or "segunda-feira, 13 de janeiro"
-      const date = start.toLocaleString(props.locale, { weekday: 'long', day: 'numeric', month: 'long' });
+      const date = formatDate(start, props.locale, { weekday: 'long', day: 'numeric', month: 'long' });
       
       if (props.event.allDay) {
         return date;

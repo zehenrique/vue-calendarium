@@ -18,9 +18,9 @@
 
       <!-- Views -->
       <template v-if="shouldShowViewSelector">
-        <v-list-subheader class="px-4 py-2 text-body-small font-weight-medium">{{ t('views') }}</v-list-subheader>
+        <v-list-subheader class="px-4 text-body-medium font-weight-medium">{{ t('views') }}</v-list-subheader>
         <v-list density="comfortable" class="py-0">
-          <v-list-item v-for="view in views" :key="view" :data-testid="`sidebar-view-${view}`" class="px-4 my-1" rounded="lg" @click="selectView(view)">
+          <v-list-item v-for="view in views" :key="view" :data-testid="`sidebar-view-${view}`" class="mx-2 px-2 my-1" rounded="pill" @click="selectView(view)">
             <template v-slot:prepend>
               <v-icon size="18">{{ getViewIcon(view) }}</v-icon>
             </template>
@@ -75,11 +75,8 @@ function handleClose() {
   emit('update:modelValue', false);
 }
 
-function getViewIcon(view) {
-  if (view === 'day') return 'mdi-view-day';
-  if (view === 'week') return 'mdi-view-week';
-  return 'mdi-view-module';
-}
+const VIEW_ICONS = { day: 'mdi-view-day', week: 'mdi-view-week', month: 'mdi-view-module', year: 'mdi-view-comfy', agenda: 'mdi-view-agenda' };
+const getViewIcon = view => VIEW_ICONS[view];
 
 function selectView(view) {
   emit('view-change', view);
@@ -180,7 +177,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .mobile-sidebar {
-  background: #ffffff;
+  background: var(--calendar-bg, #ffffff);
 }
 
 .v-list-item {
@@ -196,8 +193,7 @@ onBeforeUnmount(() => {
 }
 
 .v-list-subheader {
-  color: rgba(0, 0, 0, 0.6);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--calendar-text-primary, #3c4043);
+  opacity: 1;
 }
 </style>

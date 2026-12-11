@@ -111,7 +111,7 @@ The default is Roboto with system fonts as a fallback. The package does not load
 
 An event takes its calendar's colour unless it has its own `color`. Any six-digit hex colour works (`'#ff5722'`); other values, such as `'red'` or `'#f00'`, fall back to the default colour.
 
-Events in the past are drawn at half opacity with dark text; current and future events are solid with white text. `getEventColorStyle(hex, isPast)` returns the same colours, for a legend or a list beside the calendar.
+Events in the past are drawn at half opacity with dark text (white in a dark theme); current and future events are solid with white text. `getEventColorStyle(hex, isPast)` returns the same colours, for a legend or a list beside the calendar.
 
 For your own colour picker or legend, the package exports a 12-colour palette as `CALENDAR_COLORS`. The names are translated in the calendar's messages, for example `t('tomato')`:
 

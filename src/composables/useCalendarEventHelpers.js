@@ -1,6 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { getStartOfWeek, getEndOfWeek, calculateEventColumns } from './useCalendarUtils.js';
 import { DEFAULT_COLOR } from '../config/colors.js';
+import { formatDate } from '../core/dateTime.js';
 
 const DEFAULT_EVENT_COLOR = DEFAULT_COLOR;
 const WEEKDAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -59,6 +60,30 @@ export function eventOverlapsDays(event, firstDay, lastDay) {
   const startDay = event.start.slice(0, 10);
   const endDay = (event.end || event.start).slice(0, 10);
   return startDay <= lastDay && endDay >= firstDay;
+}
+
+/**
+ * The days from firstDay to lastDay that have at least one event, as 'YYYY-MM-DD'.
+ * @param {Array<{ start: string, end?: string }>} events
+ * @param {string} firstDay - 'YYYY-MM-DD'
+ * @param {string} lastDay - 'YYYY-MM-DD'
+ * @returns {Set<string>}
+ */
+export function getEventDays(events, firstDay, lastDay) {
+  const days = new Set();
+  for (const event of events) {
+    if (!eventOverlapsDays(event, firstDay, lastDay)) continue;
+    const startDay = event.start.slice(0, 10);
+    const endDay = (event.end || event.start).slice(0, 10);
+    // Only walk the part of a long event that is inside the range
+    const last = endDay < lastDay ? endDay : lastDay;
+    let day = startDay > firstDay ? startDay : firstDay;
+    while (day <= last) {
+      days.add(day);
+      day = Temporal.PlainDate.from(day).add({ days: 1 }).toString();
+    }
+  }
+  return days;
 }
 
 export function summarizeEventsForDate(date, events) {
@@ -148,7 +173,7 @@ export function createWeekdayLabels(currentDate, locale, isMobile, t) {
 }
 
 /**
- * The header title: the month and year, or on desktop in the day view the full date.
+ * The header title: the month and year, the year in the year view, or on desktop in the day view the full date.
  * @param {string} view
  * @param {Temporal.PlainDate} currentDate
  * @param {string} locale
@@ -157,23 +182,18 @@ export function createWeekdayLabels(currentDate, locale, isMobile, t) {
  * @param {boolean} [options.compact] - Short month name ("set. 2026"), for a crowded mobile header
  */
 export function formatCurrentTitle(view, currentDate, locale, isMobile = false, { compact = false } = {}) {
-  if (view === 'month') {
-    const monthName = currentDate.toLocaleString(locale, { month: 'long' });
-    return `${monthName} ${currentDate.year}`;
+  if (view === 'year') {
+    return locale.startsWith('zh') ? `${currentDate.year}年` : String(currentDate.year);
   }
-
-  if (view === 'week') {
-    // Always show the month of the current date (not the week start/end)
-    const monthName = currentDate.toLocaleString(locale, { month: 'long' });
-    return `${monthName} ${currentDate.year}`;
-  }
-
-  // Day view: 
-  // - Mobile: Show only month and year (day name is shown separately in header badge)
-  // - Desktop: Show full date with weekday
-  if (isMobile) {
-    const monthName = currentDate.toLocaleString(locale, { month: compact ? 'short' : 'long' });
-    return `${monthName} ${currentDate.year}`;
+  // Month and year, except the desktop day view (on mobile the day is in the header badge).
+  // The week view shows the month of the current date, not of the week's start or end.
+  if (view !== 'day' || isMobile) {
+    const month = view === 'day' && compact ? 'short' : 'long';
+    // Chinese puts the year first and writes the month as a number: "2026年1月"
+    if (locale.startsWith('zh')) {
+      return formatDate(currentDate, locale, { year: 'numeric', month });
+    }
+    return `${currentDate.toLocaleString(locale, { month })} ${currentDate.year}`;
   }
   // In the language's own order: "Wednesday, January 15, 2025", "quarta-feira, 15 de janeiro de 2025"
   return currentDate.toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

@@ -15,7 +15,7 @@
 
 // Re-export everything for named imports
 export { createCalendar } from './core/createCalendar.js';
-export { createViewDay, createViewWeek, createViewMonth } from './core/views.js';
+export { createViewDay, createViewWeek, createViewMonth, createViewYear, createViewAgenda } from './core/views.js';
 export { CalendarEvent } from './core/CalendarEvent.js';
 export { CalendarModel } from './core/Calendar.js';
 export { createEventsService, EventsService } from './services/EventsService.js';
@@ -65,7 +65,7 @@ import { translations } from './i18n.js';
 // Import for default export
 import * as recurrence from './recurrence.js';
 import { createCalendar } from './core/createCalendar.js';
-import { createViewDay, createViewWeek, createViewMonth } from './core/views.js';
+import { createViewDay, createViewWeek, createViewMonth, createViewYear, createViewAgenda } from './core/views.js';
 import { CalendarEvent } from './core/CalendarEvent.js';
 import { CalendarModel } from './core/Calendar.js';
 import { createEventsService, EventsService } from './services/EventsService.js';
@@ -101,6 +101,8 @@ export default {
   createViewDay,
   createViewWeek,
   createViewMonth,
+  createViewYear,
+  createViewAgenda,
   CalendarEvent,
   CalendarModel,
   createEventsService,

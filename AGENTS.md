@@ -85,7 +85,7 @@
 
 ## Key Features to Maintain
 
-- Month/Week/Day views
+- Month/Week/Day/Year/Agenda views
 - Event creation via UI (click time slots)
 - Event detail modal (view/edit/delete)
 - Recurring events (daily, weekly, monthly, yearly)

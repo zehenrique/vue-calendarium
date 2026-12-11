@@ -6,7 +6,7 @@
 [![Vuetify 4](https://img.shields.io/badge/Vuetify-4-1867C0.svg)](https://vuetifyjs.com/)
 [![Live demo](https://img.shields.io/badge/demo-try%20it%20live-1967D2.svg)](https://zehenrique.github.io/vue-calendarium/)
 
-A full-featured scheduling and calendar component for **Vue 3** and **Vuetify 4**. Supports Month, Week, and Day views, recurring events (RRULE), drag-and-drop, mobile gestures, theming via CSS variables, and Temporal-based date handling.
+A full-featured scheduling and calendar component for **Vue 3** and **Vuetify 4**. Supports Month, Week, Day, Year and Agenda views, recurring events (RRULE), drag-and-drop, mobile gestures, theming via CSS variables, and Temporal-based date handling.
 
 **[▶ Try the live demo](https://zehenrique.github.io/vue-calendarium/)**. Open it on your phone to try swipe, pinch-to-zoom and drag and drop, or on a desktop switch your browser to a phone-sized viewport with its device mode (Chrome and Edge: press F12, then Ctrl+Shift+M; hold Shift and drag to pinch). Read the [documentation](https://zehenrique.github.io/vue-calendarium/docs.html) online.
 
@@ -20,12 +20,12 @@ Upgrading from version 1? Follow the [upgrade guide](./docs/UPGRADING.md).
 
 ## Features
 
-- **Month, week and day views**, with a desktop sidebar and a current-time line
+- **Month, week, day, year and agenda views**, with a desktop sidebar and a current-time line
 - **Built-in dialogs** to create, view, edit and delete events, or your own dialogs with a live preview
 - **Recurring events** (RRULE) with a repeat editor and "this / following / all events" changes
 - **Calendars** with colours and show/hide, **drag and drop** with mouse or touch, and **iCalendar** import and export
 - **Mobile layout** with swipe between periods, pinch-to-zoom, drag and drop by finger, a side menu and bottom sheets
-- **Theming** with CSS variables and presets, including a **dark theme** (`THEME_PRESETS.dark`), **English and Portuguese**, 24-hour times and the **Temporal API**
+- **Theming** with CSS variables and presets, including a **dark theme** (`THEME_PRESETS.dark`), **English, Portuguese, Spanish and Chinese**, 24-hour times and the **Temporal API**
 
 ---
 
@@ -60,17 +60,15 @@ The views and calendars move into a side menu:
 
 ## Why vue-calendarium?
 
-Most free Vue calendars either leave mobile interaction and event forms for you to build, or sell them as paid add-ons. vue-calendarium includes them:
+vue-calendarium is free and made for Vuetify apps used on phones. It comes with:
 
-| | vue-calendarium | Typical free alternatives |
-| --- | --- | --- |
-| Recurring events | RRULE plus a recurrence editor UI | Not included, a plugin without an editor, or paid |
-| Create and edit forms | Built in (or bring your own) | Usually build your own, or paid |
-| Swipe between periods, pinch-to-zoom | Built in | Not included |
-| Phone layout (drawer, bottom sheets) | Built in | Responsive layout only |
-| Vuetify / Material Design | Native Vuetify components | Separate design system |
+- Swipe between periods and pinch-to-zoom
+- A phone layout with a drawer and bottom sheets
+- Create and edit forms (or bring your own)
+- Repeating events with RRULE and a recurrence editor
+- Native Vuetify components
 
-See the detailed [comparison with FullCalendar, Schedule-X and vue-cal](./docs/COMPARISON.md), including what they do better.
+Not sure which calendar fits your project? See the [comparison with FullCalendar, Schedule-X and vue-cal](./docs/COMPARISON.md).
 
 ---
 
@@ -126,7 +124,7 @@ const i18n = createI18n({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
-  messages: { en: translations.en, pt: translations.pt }
+  messages: translations   // en, pt, es and zh
 });
 
 const vuetify = createVuetify({ components, directives });
@@ -192,7 +190,7 @@ All guides are also on the [documentation website](https://zehenrique.github.io/
 | --- | --- |
 | [Comparison](./docs/COMPARISON.md) | How it differs from FullCalendar, Schedule-X and vue-cal |
 | [Upgrading](./docs/UPGRADING.md) | Moving from 1.x to 2.0 |
-| [Views](./docs/VIEWS.md) | Month, week and day views, navigation and the sidebar |
+| [Views](./docs/VIEWS.md) | Month, week, day, year and agenda views, navigation and the sidebar |
 | [Events and dialogs](./docs/EVENTS.md) | Creating and editing events, calendars, callbacks, your own dialogs, iCalendar files |
 | [Recurring events](./docs/RECURRING_EVENTS.md) | Repeat rules and changing one occurrence or many |
 | [Drag and drop](./docs/DRAG_AND_DROP.md) | Moving events by dragging them |

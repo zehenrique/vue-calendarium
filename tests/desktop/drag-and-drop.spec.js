@@ -65,6 +65,32 @@ test.describe('Drag and Drop (Desktop)', () => {
     expect(newEventBox.y).toBeGreaterThan(eventBox.y + 50); // Should have moved significantly down
   });
 
+  test('drops on a quarter hour, keeping the point where the event was grabbed', async ({ page }) => {
+    const eventLocator = page.locator('.week-event').filter({ hasText: 'Team Meeting' }).first();
+    const getStart = () => page.evaluate(() => window.calendarApp.eventsService.get('1').start);
+    const box = await eventLocator.boundingBox();
+    const pixelsPerHour = (await page.locator('.hour-slot').first().boundingBox()).height;
+
+    // Grab near the bottom of the event, then move an hour and a quarter down
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height * 0.8;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(x, y + pixelsPerHour * 1.25, { steps: 10 });
+
+    // The dragged event is drawn at the time it will get
+    expect((await eventLocator.boundingBox()).y).toBeCloseTo(box.y + pixelsPerHour * 1.25, 0);
+    // and the outline marks that time, for the event's whole hour
+    const outline = await page.locator('.drop-target').boundingBox();
+    expect(outline.y).toBeCloseTo(box.y + pixelsPerHour * 1.25, 0);
+    expect(outline.height).toBeCloseTo(pixelsPerHour, 0);
+    await page.mouse.up();
+    await expect(page.locator('.drop-target')).toHaveCount(0);
+
+    await expect.poll(getStart).toBe('2025-01-15T11:15:00');
+  });
+
   test('should open event detail modal on short click', async ({ page }) => {
     // Find the "Team Meeting" event
     const eventLocator = page.locator('.week-event').filter({ hasText: 'Team Meeting' }).first();

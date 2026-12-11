@@ -26,7 +26,7 @@ You can try it on a computer by making the browser window narrow.
 
 The menu button in the header opens a drawer from the left. It lists:
 
-- **Views:** Day, Week and Month, with a check mark on the current one. Choosing a view closes the drawer.
+- **Views:** Day, Week and Month, plus [Year and Agenda](./VIEWS.md) when your app lists them, with a check mark on the current one. Choosing a view closes the drawer.
 - **Calendars:** a checkbox for each calendar, to show or hide its events.
 
 Close it with the **X**, by tapping the dimmed area, or by swiping it to the left.
@@ -76,7 +76,7 @@ On mobile the calendar responds to these gestures:
 
 | Gesture | Where | What it does |
 | --- | --- | --- |
-| [Swipe](#swipe-to-navigate) left or right | Month, week and day views | Goes to the next or previous month, week or day |
+| [Swipe](#swipe-to-navigate) left or right | All views | Goes to the next or previous day, week, month or year |
 | [Pinch](#pinch-to-zoom) | Week and day views | Zooms the time grid in or out |
 | [Swipe left](#closing-the-side-menu) | Side menu | Closes the menu |
 | [Press and hold, then drag](./DRAG_AND_DROP.md#on-touch-screens) | An event in the week and day views | Moves the event, when `enableDragAndDrop` is on |
@@ -95,7 +95,7 @@ const calendarApp = createCalendar({
 
 Drag a finger sideways across the calendar. The current page follows your finger, and the next or previous one slides in next to it.
 
-- Swipe **left** for the next day, week or month. Swipe **right** for the previous one.
+- Swipe **left** for the next day, week, month or year (the agenda view moves by a month). Swipe **right** for the previous one.
 - When you let go, the page changes if you dragged more than about a fifth of the screen's width (22%) or flicked quickly. Otherwise it springs back.
 - The slide takes about 0.2 seconds.
 - The scroll position of the time grid is kept, so after swiping to the next week you are still looking at the same hours.

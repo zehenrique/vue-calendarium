@@ -2,7 +2,7 @@
   <v-defaults-provider :defaults="CALENDAR_DEFAULTS">
   <v-locale-provider :locale="vuetifyLocaleCode" :messages="VUETIFY_MESSAGES">
   <v-theme-provider :theme="vuetifyTheme">
-  <div ref="calendarRoot" class="vue-calendarium" :class="{ 'is-mobile': isMobile, 'has-desktop-sidebar': desktopSidebarVisible }" :style="{ '--calendar-topbar-height': `${topBarHeight}px` }">
+  <div ref="calendarRoot" class="vue-calendarium" :class="{ 'is-mobile': isMobile, 'has-desktop-sidebar': desktopSidebarVisible }" :style="{ '--calendar-topbar-height': `${topBarHeight}px`, colorScheme: vuetifyTheme }">
     <CalendarHeader
       :current-title="currentTitle"
       :current-view="currentView"
@@ -73,6 +73,8 @@
             @event-drag-end="handleEventDragEnd" 
             @slot-drag-over="handleSlotDragOver" 
             @slot-drag-leave="handleSlotDragLeave" />
+          <YearView v-else-if="currentView === 'year'" :date="previousDate" :events="prevDisplayEvents" :today="todayDate" :locale="calendarLocale" @day-select="showDay" />
+          <AgendaView v-else-if="currentView === 'agenda'" :date="previousDate" :events="prevDisplayEvents" :today="todayDate" :locale="calendarLocale" :t="t" @day-select="showDay" @event-select="onEventClick" />
           <DayView 
             v-else 
             :date="previousDate" 
@@ -133,6 +135,8 @@
             @event-drag-end="handleEventDragEnd" 
             @slot-drag-over="handleSlotDragOver" 
             @slot-drag-leave="handleSlotDragLeave" />
+          <YearView v-else-if="currentView === 'year'" :date="currentDate" :events="displayEvents" :today="todayDate" :locale="calendarLocale" @day-select="showDay" />
+          <AgendaView v-else-if="currentView === 'agenda'" :date="currentDate" :events="displayEvents" :today="todayDate" :locale="calendarLocale" :t="t" @day-select="showDay" @event-select="onEventClick" />
           <DayView 
             v-else 
             :date="currentDate" 
@@ -193,6 +197,8 @@
             @event-drag-end="handleEventDragEnd" 
             @slot-drag-over="handleSlotDragOver" 
             @slot-drag-leave="handleSlotDragLeave" />
+          <YearView v-else-if="currentView === 'year'" :date="nextDate" :events="nextDisplayEvents" :today="todayDate" :locale="calendarLocale" @day-select="showDay" />
+          <AgendaView v-else-if="currentView === 'agenda'" :date="nextDate" :events="nextDisplayEvents" :today="todayDate" :locale="calendarLocale" :t="t" @day-select="showDay" @event-select="onEventClick" />
           <DayView 
             v-else 
             :date="nextDate" 
@@ -267,13 +273,15 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { Temporal } from '@js-temporal/polyfill';
 import { useI18n } from 'vue-i18n';
-import { en as vuetifyEn, pt as vuetifyPt } from 'vuetify/locale';
+import { en as vuetifyEn, pt as vuetifyPt, es as vuetifyEs, zhHans as vuetifyZh } from 'vuetify/locale';
 import { DEFAULT_COLOR } from './config/colors.js';
 import { mergeTheme, applyTheme, isDarkTheme } from './config/theme.js';
 import CalendarHeader from './components/calendar/CalendarHeader.vue';
 import MonthView from './components/calendar/MonthView.vue';
 import WeekView from './components/calendar/WeekView.vue';
 import DayView from './components/calendar/DayView.vue';
+import YearView from './components/calendar/YearView.vue';
+import AgendaView from './components/calendar/AgendaView.vue';
 import EventModal from './components/EventModal.vue';
 import EventDetailModal from './components/EventDetailModal.vue';
 import DeleteConfirmModal from './components/DeleteConfirmModal.vue';
@@ -298,7 +306,8 @@ import { expandRecurrence } from './core/recurrence.js';
 import { changesRule, planRecurringDelete, planRecurringEdit } from './core/recurringChanges.js';
 import { createSwipeTransitionController } from './composables/useSwipeTransition.js';
 import { createPinchToZoomController } from './composables/usePinchToZoom.js';
-import { useDragAndDrop } from './composables/useDragAndDrop.js';
+import { useDragAndDrop, snapDropTime } from './composables/useDragAndDrop.js';
+import { VIEW_STEPS } from './core/views.js';
 
 const props = defineProps({
   // Calendar app instance (required)
@@ -321,7 +330,7 @@ const vuetifyTheme = computed(() => (isDarkTheme(mergeTheme(props.theme)) ? 'dar
 defineOptions({ name: 'Calendar' });
 
 const { t, locale: i18nLocale } = useI18n();
-const VUETIFY_MESSAGES = { en: vuetifyEn, pt: vuetifyPt };
+const VUETIFY_MESSAGES = { en: vuetifyEn, pt: vuetifyPt, es: vuetifyEs, zh: vuetifyZh };
 const vuetifyLocaleCode = ref('en');
 
 // Reactive data sources from calendar app
@@ -350,7 +359,8 @@ const visibleCalendarIds = computed(() =>
   props.calendarApp.calendarsService.getVisible().map(c => c.id)
 );
 
-const views = ['day', 'week', 'month'];
+// Day, week and month are always offered; year and agenda only when the app lists them
+const views = computed(() => ['day', 'week', 'month', ...['year', 'agenda'].filter(name => props.calendarApp.views.value.some(view => view.name === name))]);
 
 function readTestNow() {
   if (typeof window === 'undefined') return null;
@@ -433,7 +443,9 @@ let swipeWidthPx = 0;
 
 const localeCodeMap = {
   'en-US': 'en',
-  'pt-PT': 'pt'
+  'pt-PT': 'pt',
+  'es-ES': 'es',
+  'zh-CN': 'zh'
 };
 
 const newEvent = ref(createDefaultEventDraft(calendars.value));
@@ -463,13 +475,8 @@ const weekDays = computed(() =>
 
 function shiftDateForView(date, view, direction) {
   if (!date) return date;
-  if (view === 'month') {
-    return direction < 0 ? date.subtract({ months: 1 }) : date.add({ months: 1 });
-  }
-  if (view === 'week') {
-    return direction < 0 ? date.subtract({ weeks: 1 }) : date.add({ weeks: 1 });
-  }
-  return direction < 0 ? date.subtract({ days: 1 }) : date.add({ days: 1 });
+  const step = VIEW_STEPS[view] ?? VIEW_STEPS.day;
+  return direction < 0 ? date.subtract(step) : date.add(step);
 }
 
 const previousDate = computed(() => shiftDateForView(currentDate.value, currentView.value, -1));
@@ -477,6 +484,18 @@ const nextDate = computed(() => shiftDateForView(currentDate.value, currentView.
 
 // Expand RRULE-based events into occurrences for the visible range
 function getViewRange(view, date) {
+  if (view === 'year') {
+    return {
+      start: `${date.with({ month: 1, day: 1 })}T00:00:00`,
+      end: `${date.with({ month: 12, day: 31 })}T23:59:59`
+    };
+  }
+  if (view === 'agenda') {
+    return {
+      start: `${date.with({ day: 1 })}T00:00:00`,
+      end: `${date.with({ day: date.daysInMonth })}T23:59:59`
+    };
+  }
   if (view === 'month') {
     const year = date.year;
     const month = date.month;
@@ -1023,26 +1042,12 @@ function handleVisibleCalendarsUpdate(calendarIds) {
 }
 
 function previousPeriod() {
-  if (currentView.value === 'month') {
-    currentDate.value = currentDate.value.subtract({ months: 1 });
-  } else if (currentView.value === 'week') {
-    currentDate.value = currentDate.value.subtract({ weeks: 1 });
-  } else {
-    currentDate.value = currentDate.value.subtract({ days: 1 });
-  }
-
+  currentDate.value = shiftDateForView(currentDate.value, currentView.value, -1);
   props.calendarApp.callbacks.onDateChange?.(currentDate.value);
 }
 
 function nextPeriod() {
-  if (currentView.value === 'month') {
-    currentDate.value = currentDate.value.add({ months: 1 });
-  } else if (currentView.value === 'week') {
-    currentDate.value = currentDate.value.add({ weeks: 1 });
-  } else {
-    currentDate.value = currentDate.value.add({ days: 1 });
-  }
-
+  currentDate.value = shiftDateForView(currentDate.value, currentView.value, 1);
   props.calendarApp.callbacks.onDateChange?.(currentDate.value);
 }
 
@@ -1067,6 +1072,13 @@ function handleViewChange(view) {
     currentView.value = view;
   }
   showMobileSidebar.value = false;
+}
+
+// A day chosen in the year or agenda view opens in the day view
+function showDay(date) {
+  currentDate.value = date;
+  currentView.value = 'day';
+  props.calendarApp.callbacks.onDateChange?.(date);
 }
 
 function handleMonthDaySelect(date) {
@@ -1263,9 +1275,13 @@ function applyRecurringChange(scope) {
 }
 
 // Drag and drop handlers
-function handleEventDragStart(event, mouseEvent) {
+// Pixels between the top of the dragged event and where it was grabbed
+let dragGrabOffsetPx = 0;
+
+function handleEventDragStart(event, mouseEvent, grabOffsetPx = 0) {
   if (!dragAndDropEnabled.value) return;
   mouseEvent.preventDefault();
+  dragGrabOffsetPx = grabOffsetPx;
   startDrag(event, mouseEvent);
 }
 
@@ -1288,9 +1304,9 @@ function handleEventDragEnd() {
     const originalEnd = event.end ? Temporal.PlainDateTime.from(event.end) : originalStart.add({ hours: 1 });
     const duration = originalEnd.since(originalStart);
     
-    // Create new start time with target date and hour
+    // Create new start time with target date and time
     const targetDate = Temporal.PlainDate.from(target.date);
-    const newStart = targetDate.toPlainDateTime({ hour: target.hour, minute: 0 });
+    const newStart = targetDate.toPlainDateTime({ hour: target.hour, minute: target.minute });
     const newEnd = newStart.add(duration);
     
     // Update event
@@ -1327,9 +1343,13 @@ function handleEventDragEnd() {
   }
 }
 
-function handleSlotDragOver(date, hour) {
+function handleSlotDragOver(date, pointerHour) {
   if (!dragAndDropEnabled.value || !isDragging.value) return;
-  setDropTarget({ date, hour });
+  const pixelsPerHour = currentView.value === 'day' ? dayPixelsPerHour.value : weekPixelsPerHour.value;
+  const time = snapDropTime((pointerHour - dragGrabOffsetPx / pixelsPerHour) * 60, props.calendarApp.dragStepMinutes);
+  const start = Temporal.PlainDateTime.from(draggedEvent.value.start);
+  const movedMinutes = (time.hour - start.hour) * 60 + time.minute - start.minute;
+  setDropTarget({ date, ...time }, (movedMinutes / 60) * pixelsPerHour);
 }
 
 function handleSlotDragLeave() {

@@ -4,10 +4,11 @@
 // calendar's own translations.
 import { Temporal } from '@js-temporal/polyfill';
 import { translations } from '../i18n.js';
+import { formatDate } from './dateTime.js';
 import { getRuleParts } from './recurrence.js';
 import { WEEKDAYS } from './recurrenceForm.js';
 
-const LANGUAGES = { 'en-US': 'en', 'pt-PT': 'pt' };
+const LANGUAGES = { 'en-US': 'en', 'pt-PT': 'pt', 'es-ES': 'es', 'zh-CN': 'zh' };
 const FREQUENCY_KEYS = { DAILY: 'repeatDaily', WEEKLY: 'repeatWeekly', MONTHLY: 'repeatMonthly', YEARLY: 'repeatYearly' };
 const UNIT_KEYS = { DAILY: 'days', WEEKLY: 'weeks', MONTHLY: 'months', YEARLY: 'years' };
 const A_MONDAY = Temporal.PlainDate.from('2024-01-01');
@@ -15,7 +16,7 @@ const A_MONDAY = Temporal.PlainDate.from('2024-01-01');
 /**
  * A translate function for the calendar's messages, like vue-i18n's `t`: named values
  * ('{count} times') and plural forms ('day | days', with a number).
- * @param {string} [locale] - 'en-US' or 'pt-PT'
+ * @param {string} [locale] - 'en-US', 'pt-PT', 'es-ES' or 'zh-CN'
  * @returns {(key: string, values?: object|number) => string}
  */
 export function createTranslator(locale = 'en-US') {
@@ -45,7 +46,7 @@ const weekdayName = (code, locale) => A_MONDAY.add({ days: WEEKDAYS.indexOf(code
  * "Semanalmente (quarta-feira)".
  * @param {string} rrule
  * @param {object} [options]
- * @param {string} [options.locale] - 'en-US' (default) or 'pt-PT'
+ * @param {string} [options.locale] - 'en-US' (default), 'pt-PT', 'es-ES' or 'zh-CN'
  * @param {Function} [options.t] - vue-i18n's translate function, to use the app's wording
  * @returns {string}
  */
@@ -100,7 +101,7 @@ export function getRepeatOptions(startDate, { locale = 'en-US', t = createTransl
     { value: 'FREQ=DAILY', title: t('repeatDaily') },
     { value: `FREQ=WEEKLY;BYDAY=${weekdayCode}`, title: t('repeatWeeklyOn', { weekday }) },
     { value: `FREQ=MONTHLY;BYDAY=${week}${weekdayCode}`, title: t('repeatMonthlyByWeekday', { nth: t(`ordinal${week}`), weekday }) },
-    { value: 'FREQ=YEARLY', title: t('repeatAnnuallyOn', { date: date.toLocaleString(locale, { month: 'long', day: 'numeric' }) }) },
+    { value: 'FREQ=YEARLY', title: t('repeatAnnuallyOn', { date: formatDate(date, locale, { month: 'long', day: 'numeric' }) }) },
     { value: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', title: t('repeatEveryWeekday') }
   ];
 }

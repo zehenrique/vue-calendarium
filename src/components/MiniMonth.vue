@@ -3,10 +3,10 @@
   <div class="mini-month" data-testid="mini-month">
     <div class="mini-month__header">
       <span class="mini-month__title" aria-live="polite">{{ monthTitle }}</span>
-      <v-btn icon variant="text" size="small" :aria-label="t('previousMonth')" data-testid="mini-month-previous" @click="moveMonth(-1)">
+      <v-btn v-if="!month" icon variant="text" size="small" :aria-label="t('previousMonth')" data-testid="mini-month-previous" @click="moveMonth(-1)">
         <v-icon size="20">mdi-chevron-left</v-icon>
       </v-btn>
-      <v-btn icon variant="text" size="small" :aria-label="t('nextMonth')" data-testid="mini-month-next" @click="moveMonth(1)">
+      <v-btn v-if="!month" icon variant="text" size="small" :aria-label="t('nextMonth')" data-testid="mini-month-next" @click="moveMonth(1)">
         <v-icon size="20">mdi-chevron-right</v-icon>
       </v-btn>
     </div>
@@ -16,7 +16,7 @@
         <span v-for="weekday in weekdays" :key="weekday.name" class="mini-month__weekday" role="columnheader" :aria-label="weekday.name">{{ weekday.letter }}</span>
       </div>
       <div v-for="(week, index) in weeks" :key="index" class="mini-month__row" role="row">
-        <button v-for="day in week" :key="day.key" type="button" role="gridcell" class="mini-month__day" :class="{ 'is-outside': !day.inMonth, 'is-today': day.isToday, 'is-selected': day.isSelected }" :tabindex="day.isFocusable ? 0 : -1" :aria-label="day.label" :aria-current="day.isToday ? 'date' : undefined" :aria-selected="day.isSelected" :data-date="day.key" @click="selectDate(day.date)">
+        <button v-for="day in week" :key="day.key" type="button" role="gridcell" class="mini-month__day" :class="{ 'is-outside': !day.inMonth, 'is-hidden': month && !day.inMonth, 'is-today': day.isToday, 'is-selected': day.isSelected, 'has-events': day.hasEvents }" :tabindex="day.isFocusable ? 0 : -1" :aria-label="day.label" :aria-current="day.isToday ? 'date' : undefined" :aria-selected="day.isSelected" :data-date="day.key" @click="selectDate(day.date)">
           {{ day.date.day }}
         </button>
       </div>
@@ -28,6 +28,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Temporal } from '@js-temporal/polyfill';
+import { formatDate } from '../core/dateTime.js';
 
 defineOptions({ name: 'MiniMonth' });
 
@@ -35,26 +36,33 @@ const props = defineProps({
   // The date the calendar shows
   selectedDate: { type: Object, required: true },
   today: { type: Object, required: true },
-  locale: { type: String, default: 'en-US' }
+  locale: { type: String, default: 'en-US' },
+  // Show only this month (its first day), without arrows or the days around it, as in the year view
+  month: { type: Object, default: null },
+  // Days that get a dot, as 'YYYY-MM-DD'
+  markedDates: { type: Set, default: null }
 });
 
 const emit = defineEmits(['select']);
 
 const { t } = useI18n();
 
+const isSameMonth = (a, b) => a.year === b.year && a.month === b.month;
+const getHomeDate = () => (props.month && !isSameMonth(props.selectedDate, props.month) ? props.month : props.selectedDate);
+
 // The month on screen, and the day keyboard focus is on
-const shownMonth = ref(props.selectedDate.with({ day: 1 }));
-const focusedDate = ref(props.selectedDate);
+const shownMonth = ref(getHomeDate().with({ day: 1 }));
+const focusedDate = ref(getHomeDate());
 
 // Follow the calendar when it moves to another month
-watch(() => props.selectedDate, (date) => {
-  shownMonth.value = date.with({ day: 1 });
-  focusedDate.value = date;
+watch(() => [props.selectedDate, props.month], () => {
+  focusedDate.value = getHomeDate();
+  shownMonth.value = focusedDate.value.with({ day: 1 });
 });
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const monthTitle = computed(() => capitalize(shownMonth.value.toLocaleString(props.locale, { month: 'long', year: 'numeric' })));
+const monthTitle = computed(() => capitalize(formatDate(shownMonth.value, props.locale, { month: 'long', year: 'numeric' })));
 
 // Monday first, as in the calendar
 const A_MONDAY = Temporal.PlainDate.from('2024-01-01');
@@ -69,14 +77,17 @@ const weeks = computed(() => {
   const start = first.subtract({ days: first.dayOfWeek - 1 });
   return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, day) => {
     const date = start.add({ days: week * 7 + day });
+    const hasEvents = Boolean(props.markedDates?.has(date.toString()));
+    const label = date.toLocaleString(props.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     return {
       date,
       key: date.toString(),
+      hasEvents,
       inMonth: date.month === first.month,
       isToday: date.equals(props.today),
       isSelected: date.equals(props.selectedDate),
       isFocusable: date.equals(focusedDate.value),
-      label: date.toLocaleString(props.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      label: hasEvents ? `${label}, ${t('hasEvents')}` : label
     };
   }));
 });
@@ -114,6 +125,7 @@ function handleKeydown(event) {
   if (!next) return;
 
   event.preventDefault();
+  if (props.month && !isSameMonth(next, props.month)) return;
   focusedDate.value = next;
   if (next.month !== shownMonth.value.month || next.year !== shownMonth.value.year) {
     shownMonth.value = next.with({ day: 1 });
@@ -157,6 +169,7 @@ function handleKeydown(event) {
 }
 
 .mini-month__day {
+  position: relative;
   width: 28px;
   height: 28px;
   margin: 1px 0;
@@ -181,6 +194,21 @@ function handleKeydown(event) {
 
 .mini-month__day.is-outside {
   color: var(--calendar-text-secondary, #70757a);
+}
+
+.mini-month__day.is-hidden {
+  visibility: hidden;
+}
+
+.mini-month__day.has-events::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .mini-month__day.is-selected {

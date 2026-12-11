@@ -24,7 +24,8 @@ export function getEventColorStyle(hexColor, isPast = false) {
   
   return {
     backgroundColor: `rgba(${r}, ${g}, ${b}, ${bgOpacity})`,
-    color: isPast ? '#000000' : '#ffffff',
+    // A faded event shows the page behind it, so its text follows the color scheme
+    color: isPast ? 'light-dark(#000000, #ffffff)' : '#ffffff',
     opacity: bgOpacity
   };
 }
@@ -140,6 +141,23 @@ export function getEventStyle(event, pixelsPerHour = 60, isMobile = false) {
   }
   
   return style;
+}
+
+/**
+ * Position of the outline showing where a dragged event will land: from the drop time, as long as the event
+ * @param {Object} event - The dragged event
+ * @param {{ hour: number, minute: number }} time - The start time it will get
+ * @param {number} pixelsPerHour - Pixels per hour for sizing
+ */
+export function getDropOutlineStyle(event, { hour, minute }, pixelsPerHour) {
+  const start = Temporal.PlainDateTime.from(event.start);
+  const duration = event.end ? start.until(Temporal.PlainDateTime.from(event.end), { largestUnit: 'minutes' }).minutes : 60;
+  const from = hour * 60 + minute;
+
+  return {
+    top: `${(from / 60) * pixelsPerHour}px`,
+    height: `${(Math.min(duration, 24 * 60 - from) / 60) * pixelsPerHour}px`
+  };
 }
 
 /**

@@ -11,7 +11,7 @@ import { onMounted } from 'vue';
 import { Temporal } from '@js-temporal/polyfill';
 import { useI18n } from 'vue-i18n';
 import { createCalendar } from './core/createCalendar.js';
-import { createViewDay, createViewWeek, createViewMonth } from './core/views.js';
+import { createViewDay, createViewWeek, createViewMonth, createViewYear, createViewAgenda } from './core/views.js';
 import Calendar from './Calendar.vue';
 
 const { locale } = useI18n();
@@ -179,7 +179,9 @@ const calendarApp = createCalendar({
   views: [
     createViewDay(),
     createViewWeek(),
-    createViewMonth()
+    createViewMonth(),
+    createViewYear(),
+    createViewAgenda()
   ],
   
   // Set default view
@@ -222,7 +224,9 @@ const calendarApp = createCalendar({
 onMounted(() => {
   const localeMap = {
     'en-US': 'en',
-    'pt-PT': 'pt'
+    'pt-PT': 'pt',
+    'es-ES': 'es',
+    'zh-CN': 'zh'
   };
   locale.value = localeMap[calendarApp.locale.value] || 'en';
   

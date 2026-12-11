@@ -30,7 +30,8 @@ export function useTouchDrag({ isEnabled, scrollContainer, getDate, emit }) {
       return;
     }
     const [column, hour] = slot.dataset.slot.split('-').map(Number);
-    emit('slot-drag-over', getDate(column), hour);
+    const { top, height } = slot.getBoundingClientRect();
+    emit('slot-drag-over', getDate(column), hour + (y - top) / height);
   }
 
   // Scroll the grid while the finger is near its top or bottom, to reach hours that are off screen
@@ -70,11 +71,12 @@ export function useTouchDrag({ isEnabled, scrollContainer, getDate, emit }) {
 
     const { clientX: x, clientY: y } = touchEvent.touches[0];
     press = { x, y, finger: { x, y }, dragging: false, moved: false };
+    const grabOffsetPx = y - touchEvent.currentTarget.getBoundingClientRect().top;
     press.timer = setTimeout(() => {
       press.dragging = true;
       press.startScrollTop = scrollContainer.value.scrollTop;
       navigator.vibrate?.(30);
-      emit('event-drag-start', event, pointer(x, y));
+      emit('event-drag-start', event, pointer(x, y), grabOffsetPx);
       frame = requestAnimationFrame(autoScroll);
     }, HOLD_MS);
     window.addEventListener('touchstart', onOtherFinger, true);

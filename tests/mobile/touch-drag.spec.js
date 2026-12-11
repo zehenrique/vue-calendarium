@@ -55,7 +55,7 @@ test.describe('Touch drag and drop', () => {
     await finger.up();
 
     await expect.poll(() => getStart(page, 'Team Meeting')).not.toBe(startBefore);
-    expect(await getStart(page, 'Team Meeting')).toMatch(/^2025-01-15T1[34]:00/);
+    expect(await getStart(page, 'Team Meeting')).toBe('2025-01-15T13:00:00');
     expect(await getScrollTop(page)).toBe(scrollBefore);
     expect(await getFirstDay(page)).toBe(firstDay);
     await expect(page.getByTestId('event-detail-modal-mobile')).not.toBeVisible();
