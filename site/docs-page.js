@@ -143,6 +143,8 @@ function renderDocs() {
 
   // Trusted content: the Markdown is this repository's own, bundled at build time
   content.innerHTML = renderMarkdown(page);
+  // Images written as HTML <img> tags (the README) skip the Markdown link rewriting
+  for (const image of content.querySelectorAll('img[src]')) image.src = resolveLink(image.getAttribute('src'), page.path, true);
   document.title = page.path === 'README.md' ? 'vue-calendarium documentation' : `${content.querySelector('h1')?.textContent ?? page.label} · vue-calendarium`;
 
   const sourceLink = document.createElement('a');
